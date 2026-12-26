@@ -10,7 +10,7 @@ Roam is an Expo vacation rental app. See [Starter-prompt.md](Starter-prompt.md) 
 
 ## Structure
 
-- Use Expo SDK 58 and read its versioned API documentation before changing integrations.
+- Use Expo SDK 59 and read its versioned API documentation before changing integrations.
 - Keep route files in `src/app/` and API endpoints in `src/app/api/`. Keep reusable UI and domain logic outside `src/app/`.
 - Native directories are generated. Use Expo config and config plugins.
 - Use `src/theme.ts` tokens, the supplied fonts, and the Roam references in `prompt-imgs/`.
@@ -18,6 +18,7 @@ Roam is an Expo vacation rental app. See [Starter-prompt.md](Starter-prompt.md) 
 ## Data and providers
 
 - Clerk owns identity. Sanity owns published property, host, house rule and policy content. Studio is standalone.
+- The npm override for Clerk's Expo peer permits SDK 59 during the beta. Remove it once the installed `@clerk/expo` release declares support for SDK 59.
 - Verify the Clerk session before doing work in a protected route. Keep server secrets in API routes and seeding scripts. Keep `.env` untracked and list names in `.env.example`.
 - Parse prices, guests and dates in code. Send hard constraints as parameterized GROQ filters and use Dataset Embeddings only to rank eligible stays.
 - Gemini makes schema-validated decisions with low, medium, or high confidence. Code writes the queries. Low-confidence soft intent skips semantic ranking. Policy answers use high-confidence decisions and quote stored sources exactly or link to support. Invalid model output takes the provider error path.

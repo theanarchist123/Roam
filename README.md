@@ -4,7 +4,7 @@ Expo rental discovery for guests who know how they want their stay to feel.
 
 ## Run locally
 
-Requires Node 24 and npm.
+Requires Node 24 and npm. Roam uses Expo SDK 59 beta. The npm override lets Clerk's current Expo package resolve with SDK 59 while its published peer range still ends at SDK 58. Verify native sign-in on a development build before release.
 
 ```sh
 npm ci
