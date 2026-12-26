@@ -1,0 +1,40 @@
+export const categories = ['Cabins', 'Beach', 'City', 'Villas'] as const;
+export type Category = (typeof categories)[number];
+
+export const amenityLabels = {
+  hotTub: 'Hot Tub',
+  wifi: 'Fast Wi-Fi',
+  forest: 'Forest Views',
+  pool: 'Pool',
+  ocean: 'Ocean View',
+  fireplace: 'Fireplace',
+  kitchen: 'Kitchen',
+} as const;
+export type Amenity = keyof typeof amenityLabels;
+
+export const policyTopics = ['cancellation', 'pets', 'check-in', 'check-out', 'house-rules', 'booking'] as const;
+export type PolicyTopic = (typeof policyTopics)[number];
+
+export type Policy = { id: string; topic: PolicyTopic; title: string; text: string };
+export type StayPhoto = { alt: string; image: number | string };
+export type Stay = {
+  id: string;
+  title: string;
+  location: string;
+  region: string;
+  category: Category;
+  price: number;
+  capacity: number;
+  rating: number;
+  reviewCount: number;
+  description: string;
+  amenities: Amenity[];
+  allowsPets: boolean;
+  photos: StayPhoto[];
+  host: { name: string; superhost: boolean; avatar?: string };
+  policies: Policy[];
+};
+
+export const money = (value: number) => new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+}).format(value);

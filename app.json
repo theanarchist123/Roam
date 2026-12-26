@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Roam",
+    "slug": "roam",
+    "scheme": "roam",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "bundleIdentifier": "com.roam.stays", "supportsTablet": true },
+    "android": { "package": "com.roam.stays" },
+    "web": { "output": "server", "bundler": "metro" },
+    "plugins": ["expo-router", "expo-font", "expo-web-browser"]
+  }
+}

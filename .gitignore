@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+.sanity/
+dist/
+web-build/
+expo-env.d.ts
+android/
+ios/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.agents/
+skills-lock.json

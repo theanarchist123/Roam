@@ -1,0 +1,50 @@
+import { BlurView } from 'expo-blur';
+import { Tabs } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { color, font, radius, space } from '@/theme';
+import { Icon, type IconName } from '@/ui/base';
+
+const tabs: { name: string; title: string; icon: IconName; active: IconName }[] = [
+  { name: 'home', title: 'Home', icon: 'home-outline', active: 'home' },
+  { name: 'search', title: 'Search', icon: 'search-outline', active: 'search' },
+  { name: 'trips', title: 'Trips', icon: 'calendar-outline', active: 'calendar' },
+  { name: 'profile', title: 'Profile', icon: 'person-outline', active: 'person' },
+];
+
+export default function TabsLayout() {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <Tabs screenOptions={{
+      headerShown: false,
+      tabBarHideOnKeyboard: true,
+      tabBarActiveTintColor: color.ink,
+      tabBarInactiveTintColor: color.ink,
+      tabBarLabelPosition: 'below-icon',
+      tabBarLabelStyle: styles.label,
+      tabBarItemStyle: styles.item,
+      tabBarActiveBackgroundColor: color.yellow,
+      tabBarStyle: [styles.bar, { bottom: Math.max(bottom, space.sm) }],
+      tabBarBackground: () => <View style={styles.glass}><BlurView intensity={65} tint="light" style={StyleSheet.absoluteFill} /></View>,
+    }}>
+      {tabs.map(({ name, title, icon, active }) => (
+        <Tabs.Screen key={name} name={name} options={{
+          title,
+          tabBarIcon: ({ focused }) => <Icon name={focused ? active : icon} size={23} />,
+        }} />
+      ))}
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute', left: space.md, right: space.md, height: 70, borderRadius: radius.pill,
+    borderTopWidth: 0, backgroundColor: 'transparent', padding: space.xs,
+    boxShadow: '0px 6px 26px rgba(12,15,35,0.16)',
+  },
+  glass: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: color.white, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: color.glass },
+  item: { borderRadius: radius.pill, overflow: 'hidden', paddingTop: space.xs, paddingBottom: space.xs },
+  label: { fontFamily: font.semibold, fontSize: 11, lineHeight: 15 },
+});
