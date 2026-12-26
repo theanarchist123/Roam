@@ -21,6 +21,8 @@ Set up [Sanity Studio](studio/README.md) and configure the server-side dataset v
 
 For native OAuth, use an Expo development build with the Roam scheme. For a hosted native build, set `EXPO_PUBLIC_ROAM_API_ORIGIN` to the HTTPS origin serving the Expo API routes. For local web development, leave it empty to use relative requests.
 
+Enable Sanity Dataset Embeddings for the live catalog and set the server-side `TYPESAFE_AI_API_KEY`. Try “quiet pet friendly cabin with a hot tub under $300 a night”. You can include a city, guest count, or a date range such as `2027-07-15 to 2027-07-18`. Remove an interpreted constraint by tapping its chip. The sample catalog applies the same constraints and ranks locally.
+
 ```sh
 npm run typecheck
 npx expo lint

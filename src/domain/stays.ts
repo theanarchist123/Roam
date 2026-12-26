@@ -21,6 +21,7 @@ export type Stay = {
   id: string;
   title: string;
   location: string;
+  city?: string;
   region: string;
   category: Category;
   price: number;
@@ -30,11 +31,12 @@ export type Stay = {
   description: string;
   amenities: Amenity[];
   allowsPets: boolean;
+  blockedDates?: { start: string; end: string }[];
   photos: StayPhoto[];
   host: { name: string; superhost: boolean; avatar?: string };
   policies: Policy[];
 };
 
 export const money = (value: number) => new Intl.NumberFormat('en-US', {
-  style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+  style: 'currency', currency: 'USD', maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
 }).format(value);

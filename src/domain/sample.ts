@@ -41,6 +41,7 @@ export const sampleStays = [
     id: 'arrowhead', title: 'Modern Cabin with Hot Tub', location: 'Lake Arrowhead, CA', region: 'California',
     description: 'A quiet cedar cabin among the pines, with a private hot tub and evenings by the fire.',
     category: 'Cabins', price: 289, capacity: 4, rating: 4.9, reviewCount: 342, allowsPets: true,
+    blockedDates: [{ start: '2027-07-15', end: '2027-07-18' }],
     amenities: ['hotTub', 'wifi', 'forest'], photos: [samplePhotos.cabin, samplePhotos.interior], host: { name: 'Alex', superhost: true },
   }),
   sample({
