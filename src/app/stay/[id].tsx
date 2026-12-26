@@ -81,7 +81,7 @@ export default function StayDetails() {
       </Page>
       <View style={[styles.footer, { paddingBottom: Math.max(bottom, space.md) }]}>
         <View><Copy kind="title">{money(stay.price)} <Copy kind="caption">/ night</Copy></Copy><Copy kind="caption" tint={color.muted}>USD</Copy></View>
-        <View style={common.grow}><Button label="Book this stay" onPress={() => setPanel('booking')} /></View>
+        <View style={{ flexGrow: 1, minWidth: 150 }}><Button label="Book this stay" onPress={() => setPanel('booking')} /></View>
       </View>
       {panel === 'ask' && <PolicySheet stay={stay} sample={sample} onClose={close} onSupport={() => { close(); router.push('/support'); }} />}
       {panel === 'cancellation' && cancellation && <Sheet title={cancellation.title} onClose={close}><Copy selectable>{cancellation.text}</Copy><Copy kind="caption" tint={color.muted}>Source · {stay.title}</Copy></Sheet>}
@@ -98,9 +98,9 @@ const styles = StyleSheet.create({
   gallery: { position: 'absolute', bottom: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   count: { backgroundColor: color.shade, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm },
   body: { gap: space.md, padding: space.edge },
-  title: { fontSize: 31, lineHeight: 34 },
+  title: { fontSize: 31, lineHeight: 43 },
   rating: { alignItems: 'center', backgroundColor: color.surface, borderRadius: radius.input, padding: space.md },
   amenities: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingVertical: space.md, borderBottomWidth: 1, borderColor: color.border },
   amenity: { alignItems: 'center', gap: space.xs, minWidth: 66, flexGrow: 1 },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: space.edge, paddingTop: space.md, backgroundColor: color.white, borderTopWidth: 1, borderColor: color.border },
+  footer: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: space.edge, paddingTop: space.md, backgroundColor: color.white, borderTopWidth: 1, borderColor: color.border },
 });

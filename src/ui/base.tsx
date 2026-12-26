@@ -16,8 +16,8 @@ const type = StyleSheet.create({
   semibold: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21 },
   bold: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   caption: { fontFamily: font.medium, fontSize: 12, lineHeight: 17 },
-  title: { fontFamily: font.bold, fontSize: 29, lineHeight: 33, letterSpacing: -1.05 },
-  display: { fontFamily: font.bold, fontSize: 49, lineHeight: 50, letterSpacing: -2.9 },
+  title: { fontFamily: font.bold, fontSize: 29, lineHeight: 40, letterSpacing: -1.05 },
+  display: { fontFamily: font.bold, fontSize: 49, lineHeight: 65, letterSpacing: -2.9 },
 });
 
 export function Copy({ kind = 'regular', tint = color.ink, style, ...props }: TextProps & {
@@ -49,7 +49,7 @@ export function Button({ label, onPress, left, right, secondary = false, disable
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy}
       onPress={onPress} style={({ pressed }) => [styles.button, secondary && styles.secondary, (disabled || busy || pressed) && styles.pressed]}>
       {left && <Icon name={left} />}
-      {busy ? <ActivityIndicator color={color.ink} /> : <Copy kind="bold">{label}</Copy>}
+      {busy ? <ActivityIndicator color={color.ink} /> : <Copy kind="bold" style={{ flexShrink: 1, textAlign: 'center' }}>{label}</Copy>}
       {right && <View style={styles.buttonRight}><Icon name={right} /></View>}
     </Pressable>
   );
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   round: { width: layout.touch, height: layout.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: color.surface },
   white: { backgroundColor: color.white },
   pressed: { opacity: 0.67 },
-  button: { minHeight: 54, paddingVertical: space.md, paddingHorizontal: space.section, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.md, backgroundColor: color.yellow },
+  button: { minHeight: 54, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.md, backgroundColor: color.yellow },
   secondary: { backgroundColor: color.white, borderColor: color.border, borderWidth: 1 },
   buttonRight: { position: 'absolute', right: space.lg },
   chip: { minHeight: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: color.surface, flexDirection: 'row', alignItems: 'center', gap: space.sm },

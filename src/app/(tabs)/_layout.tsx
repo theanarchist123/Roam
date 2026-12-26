@@ -1,6 +1,8 @@
-import { BlurView } from 'expo-blur';
+import { createRef, useMemo, type ComponentRef } from 'react';
+import { useReducedMotion } from '@/ui/use-motion';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { color, font, radius, space } from '@/theme';
@@ -15,8 +17,14 @@ const tabs: { name: string; title: string; icon: IconName; active: IconName }[] 
 
 export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const { fontScale } = useWindowDimensions();
+  const targets = useMemo(() => Object.fromEntries(tabs.map(tab => [tab.name, createRef<ComponentRef<typeof View>>()])), []);
   return (
-    <Tabs screenOptions={{
+    <Tabs safeAreaInsets={{ bottom: 0 }} screenLayout={({ route, children }) => (
+      <BlurTargetView ref={targets[route.name]} style={{ flex: 1 }}>{children}</BlurTargetView>
+    )} screenOptions={({ route }) => ({
+      animation: reduced ? 'none' : 'fade',
       headerShown: false,
       tabBarHideOnKeyboard: true,
       tabBarActiveTintColor: color.ink,
@@ -24,10 +32,10 @@ export default function TabsLayout() {
       tabBarLabelPosition: 'below-icon',
       tabBarLabelStyle: styles.label,
       tabBarItemStyle: styles.item,
-      tabBarActiveBackgroundColor: color.yellow,
-      tabBarStyle: [styles.bar, { bottom: Math.max(bottom, space.sm) }],
-      tabBarBackground: () => <View style={styles.glass}><BlurView intensity={65} tint="light" style={StyleSheet.absoluteFill} /></View>,
-    }}>
+      tabBarActiveBackgroundColor: 'rgba(255,198,41,0.68)',
+      tabBarStyle: [styles.bar, { bottom: Math.max(bottom, space.sm), height: 55 + 19 * fontScale }],
+      tabBarBackground: () => <View style={styles.glass}><BlurView blurTarget={targets[route.name]} blurMethod="dimezisBlurViewSdk31Plus" intensity={72} tint="light" style={StyleSheet.absoluteFill} /></View>,
+    })}>
       {tabs.map(({ name, title, icon, active }) => (
         <Tabs.Screen key={name} name={name} options={{
           title,
@@ -44,7 +52,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 0, backgroundColor: 'transparent', padding: space.xs,
     boxShadow: '0px 6px 26px rgba(12,15,35,0.16)',
   },
-  glass: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: color.white, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: color.glass },
+  glass: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: color.white, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.52)' },
   item: { borderRadius: radius.pill, overflow: 'hidden', paddingTop: space.xs, paddingBottom: space.xs },
   label: { fontFamily: font.semibold, fontSize: 11, lineHeight: 15 },
 });

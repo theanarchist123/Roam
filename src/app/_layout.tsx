@@ -8,13 +8,15 @@ import { useAnalyticsIdentity } from '@/state/analytics';
 import { CatalogProvider } from '@/state/catalog';
 import { LocalProvider, useLocal } from '@/state/local';
 import { color, font, layout } from '@/theme';
+import { useReducedMotion } from '@/ui/use-motion';
 import { StateMessage } from '@/ui/base';
 
 function Navigation() {
   const { ready } = useLocal();
+  const reduced = useReducedMotion();
   useAnalyticsIdentity();
   if (!ready) return <Loading />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: styles.surface }} />;
+  return <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'slide_from_right', contentStyle: styles.surface }} />;
 }
 
 function Loading() {
