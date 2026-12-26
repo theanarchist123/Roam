@@ -1,6 +1,6 @@
 # 01 · Build Roam
 
-Status: approved
+Status: done
 
 ## Goal
 
@@ -64,5 +64,6 @@ During Phase 1, establish the project instructions from the starter prompt. Pres
 
 - Phase 1: Expo lint, TypeScript, Expo Doctor (20 of 20), and server mode web export passed. Chrome at 390 px exercised onboarding, account screens, category and search filters, listing gallery, saved stays after reload, sourced sample policy answers, and Trips.
 - Visual comparison used Chrome on Windows. Photo substitutes, icon shapes, top safe areas, and mobile spacing differ from the rendered references. iOS Simulator is unavailable on Windows.
-- Phase 2: Expo type check, lint, and server mode export passed for the initial Clerk and Sanity integration. The exported catalog route returned HTTP 401 without a token and HTTP 503 when Clerk keys were absent. The seed script passed Node syntax checking. Studio build and the final app regression are queued behind the Windows dependency extraction. Clerk login, live catalog reads, seed mutations, and schema deployment require provider access.
+- Phase 2: Expo type check, lint, and server mode export passed for the initial Clerk and Sanity integration. The exported catalog route returned HTTP 401 without a token and HTTP 503 when Clerk keys were absent. The seed script passed Node syntax checking. Studio TypeScript and its production build passed in Ubuntu after the Phase 2 push. Clerk login, live catalog reads, seed mutations, and schema deployment require provider access.
 - Phase 3: The shared parser and the actual parameterized GROQ filter passed fixture checks for price boundaries, guest limits, location wording, included and excluded amenities, pets, blocked dates, invalid dates, and removing a constraint. The exact Jev package pair is recorded in the lockfile. Live Jev and Dataset Embeddings validation requires configured credentials and a published dataset.
+- Phase 4: App TypeScript, Expo lint, Expo Doctor (20 of 20), server web export, and the Android JavaScript bundle passed in Ubuntu. Chrome at 390 px passed the full sample flow from onboarding through search and sourced policy answers, including price boundaries and saved stays after reload. All three exported API routes returned HTTP 401 to anonymous requests. Context and PostHog fixture checks covered verbatim source text, stay scope, allowlisted event properties, identity reset, and failure isolation. Live Context retrieval and PostHog delivery require provider access.

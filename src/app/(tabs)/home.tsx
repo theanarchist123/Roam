@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { categories, type Category } from '@/domain/stays';
 import { useAccount } from '@/state/account';
+import { capture } from '@/state/analytics';
 import { useCatalog } from '@/state/catalog';
 import { color, radius, space } from '@/theme';
 import { Brand, Chip, Copy, Icon, Page, RoundButton, StateMessage, common, type IconName } from '@/ui/base';
@@ -37,7 +38,10 @@ export default function Home() {
         <RoundButton icon="search-outline" label="Find stays" onPress={() => router.navigate('/search')} style={styles.search} />
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={'Search for a ' + exampleQuery} style={styles.prompt}
-        onPress={() => router.navigate({ pathname: '/search', params: { q: exampleQuery } })}>
+        onPress={() => {
+          capture('search_submitted', { mode: catalog.sample ? 'sample' : 'live' });
+          router.navigate({ pathname: '/search', params: { q: exampleQuery } });
+        }}>
         <Icon name="sparkles" />
         <Copy kind="semibold" style={[common.grow, styles.promptText]}>{exampleQuery}</Copy>
         <View style={styles.promptArrow}><Icon name="arrow-up-outline" size={24} /></View>

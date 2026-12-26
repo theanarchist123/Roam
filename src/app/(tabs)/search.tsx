@@ -4,6 +4,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from
 
 import { demoRank, describeConstraints, parseSearch, quickFilters, sortResults, sorts, stayPlaces, type Constraints, type Facet, type Filter, type Sort } from '@/domain/search';
 import type { Stay } from '@/domain/stays';
+import { capture } from '@/state/analytics';
 import { useApiResult } from '@/state/api-result';
 import { useCatalog } from '@/state/catalog';
 import { color, layout, radius, space } from '@/theme';
@@ -61,6 +62,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
   }
 
   function submit() {
+    if (query.trim()) capture('search_submitted', { mode: catalog.sample ? 'sample' : 'live' });
     setSubmitted(query.trim());
     setIgnored([]);
   }

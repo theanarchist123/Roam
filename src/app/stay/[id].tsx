@@ -1,10 +1,11 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { amenityLabels, money } from '@/domain/stays';
+import { capture } from '@/state/analytics';
 import { useStay } from '@/state/catalog';
 import { color, radius, space } from '@/theme';
 import { Button, Copy, Icon, Page, RoundButton, Row, StateMessage, common } from '@/ui/base';
@@ -20,6 +21,11 @@ export default function StayDetails() {
   const [photoIndex, setPhotoIndex] = useState(0);
   const [panel, setPanel] = useState<Panel | null>(null);
   const back = () => router.canGoBack() ? router.back() : router.replace('/home');
+  const stayId = stay?.id;
+
+  useEffect(() => {
+    if (stayId) capture('stay_opened', { mode: sample ? 'sample' : 'live' });
+  }, [sample, stayId]);
 
   if (loading) return <Page><ActivityIndicator accessibilityLabel="Loading stay" color={color.purple} /></Page>;
   if (error) return <Page><StateMessage icon="alert-circle-outline" title="Could not load this stay" message={error} action="Retry" onAction={retry} /></Page>;

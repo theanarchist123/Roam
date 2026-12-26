@@ -186,7 +186,10 @@ export function describeConstraints(search: Constraints): { facet: Facet; label:
   if (search.dates) chips.push({ facet: 'dates', label: search.dates.start + ' → ' + search.dates.end });
   if (search.pets !== null) chips.push({ facet: 'pets', label: search.pets ? 'Pet Friendly' : 'No pets' });
   if (search.amenities.length || search.excludedAmenities.length) {
-    const labels = search.amenities.map((amenity) => amenityLabels[amenity]).concat(search.excludedAmenities.map((amenity) => 'No ' + amenityLabels[amenity]));
+    const labels = [
+      ...search.amenities.map((amenity) => amenityLabels[amenity]),
+      ...search.excludedAmenities.map((amenity) => 'No ' + amenityLabels[amenity]),
+    ];
     chips.push({ facet: 'amenities', label: labels.join(' · ') });
   }
   if (search.places.length) chips.push({ facet: 'place', label: search.places.join(' / ') });

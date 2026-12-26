@@ -21,6 +21,7 @@ Roam is an Expo vacation rental app. See [Starter-prompt.md](Starter-prompt.md) 
 - Verify the Clerk session before doing work in a protected route. Keep server secrets in API routes and seeding scripts. Keep `.env` untracked and list names in `.env.example`.
 - Parse prices, guests and dates in code. Send hard constraints as parameterized GROQ filters and use Dataset Embeddings only to rank eligible stays.
 - Jev makes typed decisions. Code writes the queries. Policy answers quote stored sources exactly or link to support.
+- Keep `ai` and `@ai-sdk/typesafe-ai` pinned together. The server relies on their experimental decision API.
 - Sanity Context uses the current Dashboard Knowledge Base model and an organization token. Keep PostHog events free of guest input and personal details, and isolate analytics failures.
 - The sample catalog is visibly labeled. Live requests must use configured providers and report failures.
 

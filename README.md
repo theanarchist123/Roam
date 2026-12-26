@@ -23,6 +23,10 @@ For native OAuth, use an Expo development build with the Roam scheme. For a host
 
 Enable Sanity Dataset Embeddings for the live catalog and set the server-side `TYPESAFE_AI_API_KEY`. Try “quiet pet friendly cabin with a hot tub under $300 a night”. You can include a city, guest count, or a date range such as `2027-07-15 to 2027-07-18`. Remove an interpreted constraint by tapping its chip. The sample catalog applies the same constraints and ranks locally.
 
+Create a Knowledge Base for published Roam policy text in the Sanity Context Dashboard. Give it a dedicated Knowledge Base endpoint and an organization API token with Context Viewer permissions. Set `SANITY_CONTEXT_ORGANIZATION_ID`, `SANITY_CONTEXT_ENDPOINT` (the endpoint name), and `SANITY_CONTEXT_TOKEN` in the server environment. Set `SANITY_CONTEXT_KNOWLEDGE_BASE_ID` if the endpoint requests a source ID. Keep the Knowledge Base synchronized with the published dataset so its cited passages can be matched to current policies.
+
+Set `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN` to your PostHog project token and set the regional host if needed. The app sends manual search, listing, and policy events. It uses the opaque Clerk ID for signed-in identification and sends neither guest input nor profile details.
+
 ```sh
 npm run typecheck
 npx expo lint

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AccountProvider } from '@/state/account';
+import { useAnalyticsIdentity } from '@/state/analytics';
 import { CatalogProvider } from '@/state/catalog';
 import { LocalProvider, useLocal } from '@/state/local';
 import { color, font, layout } from '@/theme';
@@ -11,6 +12,7 @@ import { StateMessage } from '@/ui/base';
 
 function Navigation() {
   const { ready } = useLocal();
+  useAnalyticsIdentity();
   if (!ready) return <Loading />;
   return <Stack screenOptions={{ headerShown: false, contentStyle: styles.surface }} />;
 }
