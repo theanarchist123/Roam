@@ -13,6 +13,14 @@ npx expo start --web
 
 Select **Skip** to browse the sample catalog without provider credentials. Search for a cabin, save a stay, and open **Ask about policies** to view sample source text. Accounts require Clerk configuration, and saved stays live on this device.
 
+## Connect live services
+
+Copy `.env.example` to `.env`. Use `npx clerk auth login` to sign in to the Clerk CLI. Configure email/password and email code verification in the Clerk instance, then enable the Google and Apple connections you intend to offer. Add the development web origin and the native `roam://oauth-callback` redirect as appropriate for the platform. Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` in the Expo environment and `CLERK_SECRET_KEY` on the Expo server. Set `CLERK_AUTHORIZED_PARTIES` to the permitted origins for your deployment, comma separated.
+
+Set up [Sanity Studio](studio/README.md) and configure the server-side dataset variables. A guest can continue to browse sample stays. A signed-in account loads live Sanity data, with a configuration error if the dataset is unavailable.
+
+For native OAuth, use an Expo development build with the Roam scheme. For a hosted native build, set `EXPO_PUBLIC_ROAM_API_ORIGIN` to the HTTPS origin serving the Expo API routes. For local web development, leave it empty to use relative requests.
+
 ```sh
 npm run typecheck
 npx expo lint

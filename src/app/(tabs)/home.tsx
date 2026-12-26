@@ -1,8 +1,10 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { categories, type Category } from '@/domain/stays';
+import { useAccount } from '@/state/account';
 import { useCatalog } from '@/state/catalog';
 import { color, radius, space } from '@/theme';
 import { Brand, Chip, Copy, Icon, Page, RoundButton, StateMessage, common, type IconName } from '@/ui/base';
@@ -13,6 +15,7 @@ const exampleQuery = 'quiet pet friendly cabin with a hot tub';
 
 export default function Home() {
   const [category, setCategory] = useState<Category>();
+  const { user } = useAccount();
   const catalog = useCatalog();
   const stays = catalog.stays.filter((stay) => !category || stay.category === category);
 
@@ -20,11 +23,15 @@ export default function Home() {
     <Page tabs>
       <View style={common.spread}>
         <Brand />
-        <RoundButton icon="person-outline" label="Open profile" onPress={() => router.navigate('/profile')} style={styles.avatar} />
+        {user?.image ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Open profile" style={styles.avatar} onPress={() => router.navigate('/profile')}>
+            <Image source={user.image} style={StyleSheet.absoluteFill} />
+          </Pressable>
+        ) : <RoundButton icon="person-outline" label="Open profile" onPress={() => router.navigate('/profile')} style={styles.avatar} />}
       </View>
       <View style={common.spread}>
         <View style={common.grow}>
-          <Copy kind="semibold" tint={color.muted}>Hey, traveler 👋</Copy>
+          <Copy kind="semibold" tint={color.muted}>Hey, {user?.name.split(' ')[0] ?? 'traveler'} 👋</Copy>
           <Copy accessibilityRole="header" kind="display" style={styles.headline}>Find your{'\n'}next stay</Copy>
         </View>
         <RoundButton icon="search-outline" label="Find stays" onPress={() => router.navigate('/search')} style={styles.search} />
@@ -49,7 +56,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  avatar: { width: 55, height: 55, backgroundColor: '#FFF1C4' },
+  avatar: { width: 55, height: 55, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: '#FFF1C4' },
   headline: { marginTop: space.sm },
   search: { width: 57, height: 74, borderRadius: radius.card },
   prompt: { minHeight: 60, borderRadius: radius.card, flexDirection: 'row', alignItems: 'center', padding: space.sm, paddingLeft: space.md, gap: space.md, backgroundColor: color.lavender },

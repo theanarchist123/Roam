@@ -9,6 +9,6 @@
     "ios": { "bundleIdentifier": "com.roam.stays", "supportsTablet": true },
     "android": { "package": "com.roam.stays" },
     "web": { "output": "server", "bundler": "metro" },
-    "plugins": ["expo-router", "expo-font", "expo-web-browser"]
+    "plugins": ["expo-router", "expo-font", "expo-web-browser", "expo-secure-store"]
   }
 }

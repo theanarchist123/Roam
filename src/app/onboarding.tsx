@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { samplePhotos } from '@/domain/sample';
+import { useAccount } from '@/state/account';
 import { useLocal } from '@/state/local';
 import { color, radius, space } from '@/theme';
 import { Brand, Button, Copy, Icon, Page, common } from '@/ui/base';
@@ -18,11 +19,14 @@ const slides = [
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState('');
   const slide = slides[step];
   const last = step === slides.length - 1;
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { finishOnboarding } = useLocal();
+  const account = useAccount();
 
   function skip() {
     finishOnboarding();
@@ -36,6 +40,23 @@ export default function Onboarding() {
     }
     finishOnboarding();
     router.replace('/auth/sign-up');
+  }
+
+  async function google() {
+    if (!account.configured) {
+      finishOnboarding();
+      router.replace('/auth/sign-up');
+      return;
+    }
+    setSigningIn(true);
+    setSignInError('');
+    try {
+      if (await account.social('google')) skip();
+    } catch (error) {
+      setSignInError(error instanceof Error ? error.message : 'Google sign-in could not start.');
+    } finally {
+      setSigningIn(false);
+    }
   }
 
   return (
@@ -58,10 +79,8 @@ export default function Onboarding() {
           <Copy tint={color.muted} style={styles.description}>{slide.copy}</Copy>
         </View>
         <Button label={step === 0 || last ? 'Get started' : 'Continue'} right="arrow-forward" onPress={start} />
-        <Button label="Continue with Google" left="logo-google" secondary onPress={() => {
-          finishOnboarding();
-          router.replace({ pathname: '/auth/[mode]', params: { mode: 'sign-up', provider: 'google' } });
-        }} />
+        <Button label="Continue with Google" left="logo-google" secondary disabled={!account.ready} busy={signingIn} onPress={() => void google()} />
+        {!!signInError && <Copy tint={color.danger} accessibilityLiveRegion="polite">{signInError}</Copy>}
       </View>
     </Page>
   );

@@ -22,7 +22,7 @@ function Field({ label, icon, password, ...props }: TextInputProps & { label: st
 }
 
 export default function AuthScreen() {
-  const { mode, provider } = useLocalSearchParams<{ mode: string; provider?: string }>();
+  const { mode } = useLocalSearchParams<{ mode: string }>();
   const account = useAccount();
   const signUp = mode !== 'sign-in';
   const [name, setName] = useState('');
@@ -74,7 +74,6 @@ export default function AuthScreen() {
         <Copy accessibilityRole="header" kind="display" style={styles.title}>{verifying ? 'Check your inbox' : signUp ? 'Create your account' : 'Welcome back'}</Copy>
         <Copy tint={color.muted}>{verifying ? 'Enter the verification code sent to ' + email + '.' : signUp ? 'Join roam to save stays and find new places to go.' : 'Sign in to continue to Roam.'}</Copy>
         {!account.configured && <Copy kind="caption" tint={color.purple}>Sample mode · Account services are unavailable.</Copy>}
-        {provider === 'google' && account.configured && !verifying && <Copy kind="caption" tint={color.purple}>Select Continue with Google to open the secure sign-in window.</Copy>}
       </View>
       {verifying ? (
         <>

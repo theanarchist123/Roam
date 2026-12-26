@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AccountProvider } from '@/state/account';
+import { CatalogProvider } from '@/state/catalog';
 import { LocalProvider, useLocal } from '@/state/local';
 import { color, font, layout } from '@/theme';
 import { StateMessage } from '@/ui/base';
@@ -32,10 +33,12 @@ export default function RootLayout() {
   return (
     <LocalProvider>
       <AccountProvider>
-        <StatusBar style="dark" />
-        <View style={styles.frame}>
-          <View style={styles.app}><Navigation /></View>
-        </View>
+        <CatalogProvider>
+          <StatusBar style="dark" />
+          <View style={styles.frame}>
+            <View style={styles.app}><Navigation /></View>
+          </View>
+        </CatalogProvider>
       </AccountProvider>
     </LocalProvider>
   );
