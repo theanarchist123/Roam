@@ -82,7 +82,13 @@ export default function StayDetails() {
         </View>
       </Page>
       <View style={[styles.footer, { paddingBottom: Math.max(bottom, space.md) }]}>
-        <View><Copy kind="title">{money(stay.price)} <Copy kind="caption">/ night</Copy></Copy><Copy kind="caption" tint={color.muted}>USD</Copy></View>
+        <View>
+          <View style={styles.priceLine}>
+            <Copy kind="title">{money(stay.price)}</Copy>
+            <Copy kind="caption" tint={color.muted}>/ night</Copy>
+          </View>
+          <Copy kind="caption" tint={color.muted}>USD</Copy>
+        </View>
         <View style={{ flexGrow: 1, minWidth: 150 }}>
           {stay.bookingId && !sample
             ? <Button label="Book this stay" onPress={() => setPanel('booking')} />
@@ -108,5 +114,6 @@ const styles = StyleSheet.create({
   rating: { alignItems: 'center', backgroundColor: color.surface, borderRadius: radius.input, padding: space.md },
   amenities: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingVertical: space.md, borderBottomWidth: 1, borderColor: color.border },
   amenity: { alignItems: 'center', gap: space.xs, minWidth: 66, flexGrow: 1 },
+  priceLine: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: space.xs },
   footer: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: space.edge, paddingTop: space.md, backgroundColor: color.white, borderTopWidth: 1, borderColor: color.border },
 });
