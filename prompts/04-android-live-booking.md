@@ -24,3 +24,9 @@ Run typecheck, lint, Doctor, web export and Android build. Verify live credentia
 
 ## AGENTS.md updates
 Document inventory ownership, Android API origin, speech module, checkout confirmation boundary, and device verification commands after implementation.
+
+## Result
+- The native API uses a configured server origin or the development host. The tab bar targets native blur on supported Android versions, adds pointer and touch feedback, and scales with text. Layout and navigation changes are in `394993a`.
+- Typed edits and partial transcripts use the same debounced search. A final transcript runs immediately. The Android speech dependency is installed and the SDK config plugin requests microphone access.
+- Booking.com Demand v3.3 supplies the first page of offers across eight configured destinations. Roam fetches supplier photos with the corresponding accommodation IDs. Guests review an availability quote, then Roam rechecks the total before opening the Booking.com URL.
+- TypeScript, lint, web export and supplier fixtures passed. Expo Doctor passed all 20 checks. The development server rejected unauthenticated requests to both supplier endpoints. Live supplier verification requires partner credentials. Device sign in, on device screenshots and a spoken search still require a successful native run.

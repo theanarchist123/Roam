@@ -1,5 +1,11 @@
 # Roam
 
+### Android voice search and supplier checkout
+
+Run `npx expo run:android` with an Android device or emulator to build the microphone module. If the device cannot reach Metro's host, set `EXPO_PUBLIC_ROAM_API_ORIGIN` to the reachable Expo Router server origin and reload the app. A stock Expo Go install does not include the microphone module.
+
+Booking.com Demand 3.3 uses server-only `BOOKING_DEMAND_TOKEN` and `BOOKING_AFFILIATE_ID`. Use `BOOKING_DEMAND_SANDBOX=true` with sandbox access. Sign in, open Search, and choose a destination or describe it in the search field. The first supplier page covers eight configured destinations and one room for adults. The supplier provides property photos and the checkout URL. Link a Sanity stay to the same checkout flow with its Booking.com accommodation ID. Booking.com handles checkout and sends the reservation confirmation.
+
 Expo rental discovery for guests who know how they want their stay to feel.
 
 ## Run locally

@@ -2,6 +2,7 @@ import { createRef, useMemo, type ComponentRef } from 'react';
 import { useReducedMotion } from '@/ui/use-motion';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
+import { PlatformPressable } from 'expo-router/react-navigation';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -32,6 +33,7 @@ export default function TabsLayout() {
       tabBarLabelPosition: 'below-icon',
       tabBarLabelStyle: styles.label,
       tabBarItemStyle: styles.item,
+      tabBarButton: (props) => <PlatformPressable {...props} hoverEffect={{ color: color.white, hoverOpacity: 0.45, activeOpacity: 0.6 }} />,
       tabBarActiveBackgroundColor: 'rgba(255,198,41,0.68)',
       tabBarStyle: [styles.bar, { bottom: Math.max(bottom, space.sm), height: 55 + 19 * fontScale }],
       tabBarBackground: () => <View style={styles.glass}><BlurView blurTarget={targets[route.name]} blurMethod="dimezisBlurViewSdk31Plus" intensity={72} tint="light" style={StyleSheet.absoluteFill} /></View>,
