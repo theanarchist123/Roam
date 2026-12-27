@@ -25,6 +25,7 @@ export type Stay = {
   region: string;
   category: Category;
   price: number;
+  bookingId?: number | null;
   capacity: number;
   rating: number;
   reviewCount: number;

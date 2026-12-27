@@ -5,10 +5,12 @@ import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { amenityLabels, money } from '@/domain/stays';
+import { defaultTravel } from '@/domain/offers';
 import { capture } from '@/state/analytics';
 import { useStay } from '@/state/catalog';
 import { color, radius, space } from '@/theme';
 import { Button, Copy, Icon, Page, RoundButton, Row, StateMessage, common } from '@/ui/base';
+import { BookingForm } from '@/ui/booking-form';
 import { SaveButton, StayImage, amenityIcon } from '@/ui/listings';
 import { PolicySheet, Sheet } from '@/ui/policy-sheet';
 
@@ -81,12 +83,16 @@ export default function StayDetails() {
       </Page>
       <View style={[styles.footer, { paddingBottom: Math.max(bottom, space.md) }]}>
         <View><Copy kind="title">{money(stay.price)} <Copy kind="caption">/ night</Copy></Copy><Copy kind="caption" tint={color.muted}>USD</Copy></View>
-        <View style={{ flexGrow: 1, minWidth: 150 }}><Button label="Book this stay" onPress={() => setPanel('booking')} /></View>
+        <View style={{ flexGrow: 1, minWidth: 150 }}>
+          {stay.bookingId && !sample
+            ? <Button label="Book this stay" onPress={() => setPanel('booking')} />
+            : <Button label="Find bookable stays" onPress={() => router.navigate(sample ? '/auth/sign-in' : '/search')} />}
+        </View>
       </View>
       {panel === 'ask' && <PolicySheet stay={stay} sample={sample} onClose={close} onSupport={() => { close(); router.push('/support'); }} />}
       {panel === 'cancellation' && cancellation && <Sheet title={cancellation.title} onClose={close}><Copy selectable>{cancellation.text}</Copy><Copy kind="caption" tint={color.muted}>Source · {stay.title}</Copy></Sheet>}
       {panel === 'host' && <Sheet title={'Hosted by ' + stay.host.name} onClose={close}><Copy>{stay.host.superhost ? 'Superhost' : 'Roam host'} · {stay.location}</Copy></Sheet>}
-      {panel === 'booking' && <Sheet title="Booking availability" onClose={close}><Copy>Roam currently supports exploring stays and reading policies. Reservations are unavailable.</Copy><Button secondary label="Ask about policies" onPress={() => setPanel('ask')} /></Sheet>}
+      {panel === 'booking' && stay.bookingId && <Sheet title="Choose dates and guests" onClose={close}><BookingForm id={stay.bookingId} initial={defaultTravel()} /></Sheet>}
       {panel === 'share' && <Sheet title="Share this stay" onClose={close}><Copy selectable>{shareLink}</Copy></Sheet>}
     </View>
   );

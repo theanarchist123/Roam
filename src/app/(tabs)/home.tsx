@@ -10,6 +10,7 @@ import { useCatalog } from '@/state/catalog';
 import { color, radius, space } from '@/theme';
 import { Brand, Chip, Copy, Icon, Page, RoundButton, StateMessage, common, type IconName } from '@/ui/base';
 import { HeroCard } from '@/ui/listings';
+import { SupplierStays } from '@/ui/supplier-stays';
 
 const categoryIcons: Record<Category, IconName> = { Cabins: 'leaf', Beach: 'water', City: 'business', Villas: 'sunny' };
 const exampleQuery = 'quiet pet friendly cabin with a hot tub';
@@ -53,8 +54,9 @@ export default function Home() {
       {catalog.sample && <Copy kind="caption" tint={color.muted}>Sample stays · Illustrative photography</Copy>}
       {catalog.loading && <ActivityIndicator color={color.purple} accessibilityLabel="Loading stays" />}
       {catalog.error && <StateMessage icon="alert-circle-outline" title="Could not load stays" message={catalog.error} action="Retry" onAction={catalog.retry} />}
-      {!catalog.error && !catalog.loading && stays.length === 0 && <StateMessage icon="home-outline" title="No stays in this category" action="View all stays" onAction={() => setCategory(undefined)} />}
+      {!catalog.error && !catalog.loading && stays.length === 0 && category && <StateMessage icon="home-outline" title="No featured stays in this category" action="View all stays" onAction={() => setCategory(undefined)} />}
       {stays.map((stay) => <HeroCard key={stay.id} stay={stay} onPress={() => router.push({ pathname: '/stay/[id]', params: { id: stay.id } })} />)}
+      {!catalog.sample && <SupplierStays filters={category === 'Cabins' ? ['Cabins'] : []} query={category === 'Villas' ? 'villa' : category === 'City' ? 'apartment' : category === 'Beach' ? 'beach' : ''} />}
     </Page>
   );
 }

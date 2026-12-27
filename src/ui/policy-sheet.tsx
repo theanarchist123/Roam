@@ -17,7 +17,7 @@ export function Sheet({ title, onClose, children }: PropsWithChildren<{ title: s
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
         <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View accessibilityViewIsModal style={styles.sheet}>
-          <View style={common.spread}><Copy kind="title" accessibilityRole="header">{title}</Copy><RoundButton icon="close" label="Close" onPress={onClose} /></View>
+          <View style={common.spread}><Copy kind="title" accessibilityRole="header" style={common.grow}>{title}</Copy><RoundButton icon="close" label="Close" onPress={onClose} /></View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>{children}</ScrollView>
         </View>
       </KeyboardAvoidingView>
