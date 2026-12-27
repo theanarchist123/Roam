@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { demoRank, describeConstraints, parseSearch, quickFilters, sortResults, sorts, stayPlaces, type Constraints, type Facet, type Filter, type Sort } from '@/domain/search';
 import type { Stay } from '@/domain/stays';
@@ -22,6 +22,7 @@ export default function SearchScreen() {
 
 function Search({ initialQuery }: { initialQuery: string }) {
   const catalog = useCatalog();
+  const { width, fontScale } = useWindowDimensions();
   const [query, setQuery] = useState(initialQuery);
   const [submitted, setSubmitted] = useState(initialQuery);
   const [active, setActive] = useState<Filter[]>([]);
@@ -86,7 +87,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
         <RoundButton icon="chevron-back" label="Back to home" onPress={() => router.navigate('/home')} />
         <View style={styles.search}>
           <Pressable accessibilityRole="button" accessibilityLabel="Search stays" onPress={submit}><Icon name="search-outline" /></Pressable>
-          <TextInput accessibilityLabel="Describe your stay" value={query} onChangeText={(value) => { setQuery(value); setIgnored([]); }} placeholder="Describe your stay"
+          <TextInput accessibilityLabel="Describe your stay" value={query} onChangeText={(value) => { setQuery(value); setIgnored([]); }} placeholder={width < 360 || fontScale > 1.2 ? 'Search' : 'Describe your stay'}
             placeholderTextColor={color.muted} returnKeyType="search" onSubmitEditing={submit}
             style={[common.input, styles.searchInput]} maxLength={280} />
           <Pressable accessibilityRole="button" accessibilityLabel="Show filters" onPress={() => setPanel('filters')} hitSlop={8}><Icon name="options-outline" /></Pressable>
@@ -103,7 +104,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
         ))}</View>
       )}
       {catalog.sample && <Copy kind="caption" tint={color.muted}>Sample search · Illustrative photography</Copy>}
-      {!loading && !error && <View style={common.spread}>
+      {!loading && !error && <View style={[common.spread, styles.resultsHeader]}>
         <Copy kind="bold" accessibilityLiveRegion="polite">{results.length} {catalog.sample ? 'sample' : 'featured'} {results.length === 1 ? 'stay' : 'stays'}</Copy>
         <Pressable accessibilityRole="button" accessibilityLabel={'Sort by ' + sort} style={styles.sort} onPress={() => setPanel('sort')}>
           <Copy kind="caption">Sort by <Copy kind="semibold">{sort}</Copy></Copy><Icon name="chevron-down" size={16} />
@@ -136,6 +137,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
 
 const styles = StyleSheet.create({
   searchControls: { flexWrap: 'wrap' },
+  resultsHeader: { flexWrap: 'wrap', rowGap: 0 },
   search: { flex: 1, minWidth: 0, minHeight: 53, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', flexDirection: 'row', gap: space.sm, paddingHorizontal: space.md },
   searchInput: { flex: 1, minWidth: 0 },
   sort: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44 },
