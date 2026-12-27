@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { sampleAnswer, type QuotedPolicy } from '@/domain/policy';
+import { matchingPolicyQuotes, type QuotedPolicy } from '@/domain/policy';
 import type { Stay } from '@/domain/stays';
 import { useAccount } from '@/state/account';
 import { capture } from '@/state/analytics';
 import { requestApi } from '@/state/api';
+import { withDeadline } from '@/state/deadline';
 import { color, layout, radius, space } from '@/theme';
 import { Button, Chip, Copy, RoundButton, common } from '@/ui/base';
 
@@ -31,17 +32,20 @@ export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; 
   const [answer, setAnswer] = useState<QuotedPolicy[] | null>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [related, setRelated] = useState<QuotedPolicy[]>([]);
   const inflight = useRef<AbortController>(null);
   useEffect(() => () => inflight.current?.abort(), []);
 
   async function ask(value: string) {
     const text = value.trim();
     if (!text) return;
+    Keyboard.dismiss();
     inflight.current?.abort();
     const controller = new AbortController();
     inflight.current = controller;
     setQuestion(value);
     setAnswer(null);
+    setRelated([]);
     setError('');
     setPending(true);
 
@@ -50,13 +54,13 @@ export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; 
     try {
       let quotes: QuotedPolicy[];
       if (sample) {
-        quotes = sampleAnswer(stay, text);
+        quotes = matchingPolicyQuotes(stay, text);
       } else {
         const token = await getToken();
         if (!token) throw new Error('Your session has expired. Sign in again to ask about policies.');
-        const result = await requestApi<{ answer: QuotedPolicy[] }>('policy', token, {
+        const result = await withDeadline(requestApi<{ answer: QuotedPolicy[] }>('policy', token, {
           method: 'POST', body: JSON.stringify({ id: stay.id, question: text }), signal: controller.signal,
-        });
+        }), 35000, 'The policy search took too long. Try again or open Help & support.');
         quotes = result.answer;
       }
       if (!controller.signal.aborted) {
@@ -64,9 +68,15 @@ export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; 
         capture('policy_answered', { mode, has_answer: quotes.length > 0 });
       }
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Roam could not read the policy. Try again.');
+      if (!controller.signal.aborted) {
+        setError(failure instanceof Error ? failure.message : 'Roam could not read the policy. Try again.');
+        if (!sample) setRelated(matchingPolicyQuotes(stay, text));
+      }
     } finally {
-      if (!controller.signal.aborted) setPending(false);
+      if (!controller.signal.aborted) {
+        setPending(false);
+        controller.abort();
+      }
     }
   }
 
@@ -77,9 +87,10 @@ export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; 
         placeholderTextColor={color.muted} maxLength={400} accessibilityLabel="Policy question" returnKeyType="search"
         onSubmitEditing={() => void ask(question)} style={[common.input, styles.field]} />
       <Button label="Ask Roam" right="arrow-forward" busy={pending} disabled={!question.trim()} onPress={() => void ask(question)} />
-      <View style={common.wrap}>{examples.map((item) => <Chip key={item} selected={false} label={item} onPress={() => void ask(item)} />)}</View>
+      {pending && <Copy accessibilityLiveRegion="polite">Looking for a published policy…</Copy>}
       {error ? <Copy tint={color.danger} accessibilityLiveRegion="polite">{error}</Copy> : null}
-      {answer?.map((item) => (
+      {related.length > 0 && <Copy kind="bold">Related published policies</Copy>}
+      {(answer ?? related).map((item) => (
         <View key={item.id} style={styles.quote}>
           <Copy kind="bold">{item.title}</Copy>
           <Copy selectable>{item.text}</Copy>
@@ -92,6 +103,7 @@ export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; 
       ))}
       {answer?.length === 0 && <Copy accessibilityLiveRegion="polite">No published policy answers that question.</Copy>}
       {(error || answer?.length === 0) && <Button label="Help & support" secondary onPress={onSupport} />}
+      <View style={common.wrap}>{examples.map((item) => <Chip key={item} selected={false} label={item} onPress={() => void ask(item)} />)}</View>
     </Sheet>
   );
 }

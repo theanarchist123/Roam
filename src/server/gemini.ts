@@ -21,7 +21,7 @@ async function decide<T>(schema: z.ZodType<T>, instruction: string, data: object
     prompt: JSON.stringify(data),
     output: Output.object({ schema }),
     abortSignal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
-    maxRetries: 0,
+    maxRetries: 1,
   });
   return result.output;
 }

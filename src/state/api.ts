@@ -1,12 +1,18 @@
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 function apiOrigin() {
   const configured = process.env.EXPO_PUBLIC_ROAM_API_ORIGIN;
   if (configured) return configured.replace(/\/$/, '');
   if (Platform.OS === 'web') return '';
-  const host = Constants.expoConfig?.hostUri;
-  if (__DEV__ && host) return 'http://' + host;
+  if (__DEV__) {
+    const source = NativeModules.SourceCode;
+    const bundleUrl = source?.getConstants?.()?.scriptURL ?? source?.scriptURL;
+    const origin = typeof bundleUrl === 'string' ? /^https?:\/\/[^/]+/.exec(bundleUrl)?.[0] : undefined;
+    if (origin) return origin;
+    const host = Constants.expoConfig?.hostUri;
+    if (host) return 'http://' + host;
+  }
   throw new Error('This Android or iOS build needs the URL of the Roam API server.');
 }
 

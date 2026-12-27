@@ -11,7 +11,8 @@ export type Quote = { total: number; url: string };
 
 export function defaultTravel(): Travel {
   const day = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
-  const region = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).region;
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
+  const region = /^[a-z]{2,8}(?:-[a-z]{4})?-([a-z]{2})(?:-|$)/i.exec(locale)?.[1];
   return { start: day(7), end: day(8), adults: 2, country: region?.toLowerCase() || 'us' };
 }
 

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useAccount } from '@/state/account';
@@ -32,6 +32,13 @@ export default function AuthScreen() {
   const [verifying, setVerifying] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
+  const [slowStart, setSlowStart] = useState(false);
+
+  useEffect(() => {
+    if (account.ready || !account.configured) return;
+    const timer = setTimeout(() => setSlowStart(true), 12000);
+    return () => clearTimeout(timer);
+  }, [account.ready, account.configured]);
 
   async function run(action: () => Promise<void>) {
     if (pending) return;
@@ -74,7 +81,9 @@ export default function AuthScreen() {
         <Copy accessibilityRole="header" kind="display" style={styles.title}>{verifying ? 'Check your inbox' : signUp ? 'Create your account' : 'Welcome back'}</Copy>
         <Copy tint={color.muted}>{verifying ? 'Enter the verification code sent to ' + email + '.' : signUp ? 'Join roam to save stays and find new places to go.' : 'Sign in to continue to Roam.'}</Copy>
         {!account.configured && <Copy kind="caption" tint={color.purple}>Sample mode · Account services are unavailable.</Copy>}
+        {!account.ready && slowStart && <Copy tint={color.danger} accessibilityLiveRegion="polite">Clerk is taking longer than expected. Check your connection or reopen Roam.</Copy>}
       </View>
+      {!!message && <Copy accessibilityLiveRegion="polite" tint={color.danger}>{message}</Copy>}
       {verifying ? (
         <>
           <Field label="Verification code" icon="key-outline" keyboardType="number-pad" autoComplete="one-time-code" value={code} onChangeText={setCode} />
@@ -103,7 +112,6 @@ export default function AuthScreen() {
           </Pressable>
         </>
       )}
-      {!!message && <Copy accessibilityLiveRegion="polite" tint={color.danger}>{message}</Copy>}
     </Page>
   );
 }

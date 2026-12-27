@@ -4,6 +4,11 @@ type Tool = { name: string; inputSchema?: { properties?: Record<string, { type?:
 type ToolResult = { content?: { type: string; text?: string }[]; structuredContent?: unknown; isError?: boolean };
 type Endpoint = { url: string; token: string; knowledgeBase?: string };
 
+export function hasPolicyContextConfiguration() {
+  return Boolean(process.env.SANITY_CONTEXT_ORGANIZATION_ID || process.env.SANITY_CONTEXT_ENDPOINT ||
+    process.env.SANITY_CONTEXT_TOKEN || process.env.SANITY_CONTEXT_KNOWLEDGE_BASE_ID);
+}
+
 function readEndpoint(): Endpoint {
   const organization = process.env.SANITY_CONTEXT_ORGANIZATION_ID;
   const endpoint = process.env.SANITY_CONTEXT_ENDPOINT;
