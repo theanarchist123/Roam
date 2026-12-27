@@ -88,7 +88,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
           <Pressable accessibilityRole="button" accessibilityLabel="Search stays" onPress={submit}><Icon name="search-outline" /></Pressable>
           <TextInput accessibilityLabel="Describe your stay" value={query} onChangeText={(value) => { setQuery(value); setIgnored([]); }} placeholder="Describe your stay"
             placeholderTextColor={color.muted} returnKeyType="search" onSubmitEditing={submit}
-            style={[common.input, common.grow]} maxLength={280} />
+            style={[common.input, styles.searchInput]} maxLength={280} />
           <Pressable accessibilityRole="button" accessibilityLabel="Show filters" onPress={() => setPanel('filters')} hitSlop={8}><Icon name="options-outline" /></Pressable>
         </View>
         <VoiceSearch onQuery={(value) => { setQuery(value); setIgnored([]); }} onFinal={setSubmitted} />
@@ -136,7 +136,8 @@ function Search({ initialQuery }: { initialQuery: string }) {
 
 const styles = StyleSheet.create({
   searchControls: { flexWrap: 'wrap' },
-  search: { flex: 1, minHeight: 53, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', flexDirection: 'row', gap: space.sm, paddingHorizontal: space.md },
+  search: { flex: 1, minWidth: 0, minHeight: 53, borderRadius: radius.pill, backgroundColor: color.surface, alignItems: 'center', flexDirection: 'row', gap: space.sm, paddingHorizontal: space.md },
+  searchInput: { flex: 1, minWidth: 0 },
   sort: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44 },
   applied: { minHeight: 44, maxWidth: '100%', flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: color.lavenderLight },
   appliedLabel: { flexShrink: 1 },

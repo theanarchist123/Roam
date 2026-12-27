@@ -13,7 +13,7 @@ import { Sheet } from './policy-sheet';
 export function SupplierStays({ query = '', filters = [], ignored = [], sort = 'Best match' }: {
   query?: string; filters?: Filter[]; ignored?: Facet[]; sort?: Sort;
 }) {
-  const [chosen, setChosen] = useState<Destination>('Goa');
+  const [chosen, setChosen] = useState<{ query: string; destination: Destination }>({ query: '', destination: 'Goa' });
   const [base] = useState(defaultTravel);
   const [selected, setSelected] = useState<{ offer: OfferCard; travel: Travel }>();
   const [booking, setBooking] = useState(false);
@@ -21,7 +21,8 @@ export function SupplierStays({ query = '', filters = [], ignored = [], sort = '
   let error = '';
   try { parsed = parseSearch(query, Object.keys(destinations), filters, ignored); }
   catch (problem) { error = problem instanceof Error ? problem.message : 'Check the search terms.'; }
-  const destination = (Object.keys(destinations) as Destination[]).find(key => parsed?.places.includes(placeName(key))) ?? chosen;
+  const inferred = (Object.keys(destinations) as Destination[]).find(key => parsed?.places.includes(placeName(key)));
+  const destination = chosen.query === query ? chosen.destination : inferred ?? chosen.destination;
   const travel = { ...base, ...parsed?.dates, adults: parsed?.guests ?? base.adults };
   error ||= travelError(travel) ?? '';
   const response = useApiResult<{ offers: OfferCard[] }>(error ? null : 'offers', JSON.stringify({ destination, travel }));
@@ -44,7 +45,7 @@ export function SupplierStays({ query = '', filters = [], ignored = [], sort = '
 
   return <View style={styles.section}>
     <Copy kind="title">Bookable stays</Copy>
-    <View style={common.wrap}>{Object.keys(destinations).map(key => <Chip key={key} label={key} selected={destination === key} onPress={() => setChosen(key as Destination)} />)}</View>
+    <View style={common.wrap}>{(Object.keys(destinations) as Destination[]).map(key => <Chip key={key} label={key} selected={destination === key} onPress={() => setChosen({ query, destination: key })} />)}</View>
     <Copy kind="caption">{destination} · {travel.start} to {travel.end} · {travel.adults} adults · USD</Copy>
     {response.loading && <ActivityIndicator accessibilityLabel="Checking supplier inventory" />}
     {Boolean(error || response.error) && <Copy accessibilityLiveRegion="polite">{error || response.error}</Copy>}
