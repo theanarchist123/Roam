@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useAccount } from '@/state/account';
 import { color, radius, space } from '@/theme';
@@ -92,6 +92,7 @@ export default function AuthScreen() {
           {signUp && <Field label="Full name" icon="person-outline" placeholder="e.g. Joanna Smith" autoCapitalize="words" autoComplete="name" value={name} onChangeText={setName} />}
           <Field label="Email address" icon="mail-outline" placeholder="you@example.com" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
           <Field label="Password" icon="lock-closed-outline" placeholder={signUp ? 'At least 8 characters' : 'Enter your password'} autoComplete={signUp ? 'new-password' : 'current-password'} password value={password} onChangeText={setPassword} />
+          {signUp && Platform.OS === 'web' && <View nativeID="clerk-captcha" />}
           <Button label={signUp ? 'Create account' : 'Sign in'} right="arrow-forward" busy={pending} disabled={!account.ready} onPress={submit} />
           <View style={styles.divider}><View style={styles.line} /><Copy tint={color.muted}>or</Copy><View style={styles.line} /></View>
           <Button label="Continue with Google" left="logo-google" secondary disabled={pending || !account.ready} onPress={() => oauth('google')} />
@@ -109,7 +110,7 @@ export default function AuthScreen() {
 
 const styles = StyleSheet.create({
   intro: { gap: space.md, marginVertical: space.lg },
-  title: { fontSize: 41, lineHeight: 43, letterSpacing: -2 },
+  title: { fontSize: 41, lineHeight: 52, letterSpacing: -2 },
   field: { minHeight: 68, padding: space.md, paddingLeft: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: color.surface, borderRadius: radius.input },
   divider: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   line: { flex: 1, height: 1, backgroundColor: color.border },
