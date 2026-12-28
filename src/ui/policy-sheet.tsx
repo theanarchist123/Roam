@@ -26,7 +26,7 @@ export function Sheet({ title, onClose, children }: PropsWithChildren<{ title: s
   );
 }
 
-export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Stay; sample: boolean; onClose(): void; onSupport(): void }) {
+export function PolicySheet({ stay, sample, onClose, onSupport }: { stay: Pick<Stay, 'id' | 'title' | 'policies'>; sample: boolean; onClose(): void; onSupport(): void }) {
   const { getToken } = useAccount();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<QuotedPolicy[] | null>(null);

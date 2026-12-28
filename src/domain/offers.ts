@@ -1,3 +1,5 @@
+import type { Stay } from './stays';
+
 export const destinations = {
   Goa: [15.50, 73.82], Mumbai: [19.08, 72.88], Bengaluru: [12.97, 77.59],
   Delhi: [28.61, 77.21], London: [51.51, -0.13], Paris: [48.86, 2.35],
@@ -6,7 +8,12 @@ export const destinations = {
 
 export type Destination = keyof typeof destinations;
 export type Travel = { start: string; end: string; adults: number; country: string };
-export type OfferCard = { id: number; name: string; address: string; photos: string[]; total: number; description: string; score?: number; pets?: 'yes' | 'no' | 'upon_request' };
+export type OfferEditorial = Pick<Stay, 'id' | 'title' | 'description' | 'category' | 'amenities' | 'policies'>;
+export type OfferCard = {
+  id: number; name: string; address: string; photos: string[]; total: number; description: string;
+  score?: number; pets?: 'yes' | 'no' | 'upon_request'; editorial?: OfferEditorial;
+};
+export type OfferResults = { offers: OfferCard[]; editorialUnavailable?: boolean };
 export type Quote = { total: number; url: string };
 
 export function defaultTravel(): Travel {

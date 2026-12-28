@@ -15,6 +15,6 @@ export function policyCandidates(question: string, policies: Policy[]) {
 
 export type QuotedPolicy = { id: string; title: string; text: string; source: string; url?: string };
 
-export function matchingPolicyQuotes(stay: Stay, question: string): QuotedPolicy[] {
+export function matchingPolicyQuotes(stay: Pick<Stay, 'policies' | 'title'>, question: string): QuotedPolicy[] {
   return policyCandidates(question, stay.policies).map(({ id, title, text }) => ({ id, title, text, source: stay.title }));
 }
