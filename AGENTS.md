@@ -25,8 +25,8 @@ Roam is an Expo vacation rental app. See [Starter-prompt.md](Starter-prompt.md) 
 - Keep `GOOGLE_GENERATIVE_AI_API_KEY` on the server. `ROAM_GEMINI_MODEL` defaults to `gemini-flash-latest`.
 - With no Sanity Context configured, Gemini selects from published Sanity policies linked to the stay and policies marked for all stays. A configured Context endpoint uses the Dashboard Knowledge Base model and an organization token. Keep PostHog events free of guest input and personal details, and isolate analytics failures.
 - The sample catalog is visibly labeled. Live requests must use configured providers and report failures.
-- Booking.com Demand serves partner inventory, property photos, trip prices and checkout links. Published Sanity properties can link to supplier availability through `bookingId`. Do not persist supplier inventory or photos in Sanity. Verify revised dates and prices before opening checkout. A redirect never confirms a reservation.
-- Merge published Sanity editorial fields into supplier offers by `bookingId`. Keep supplier prices and photos authoritative. Surface an editorial lookup failure while keeping supplier results available.
+- SerpApi Google Hotels serves vacation rental listings, photos, prices and seller links. Read `SERPAPI_API_KEY` on the server. Reuse identical searches and refresh the selected property's dated seller price before opening checkout. The seller confirms the final price and reservation.
+- Link published Sanity properties by `serpApiPropertyToken` and leave legacy `bookingId` values in the schema. Keep supplier photos and prices authoritative and outside Sanity. Surface an editorial lookup failure while keeping supplier results available.
 - Android voice search requires a development build with `expo-speech-recognition`. Keep typed search usable without microphone permission. Use `EXPO_PUBLIC_ROAM_API_ORIGIN` for installed builds and a reachable Expo server address for local testing.
 
 ## Workflow

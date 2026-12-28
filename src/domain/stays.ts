@@ -26,6 +26,7 @@ export type Stay = {
   category: Category;
   price: number;
   bookingId?: number | null;
+  serpApiPropertyToken?: string | null;
   capacity: number;
   rating: number;
   reviewCount: number;

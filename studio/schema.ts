@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { propertyTokenPattern } from '../src/domain/offers';
 import { amenityLabels, categories, policyTopics } from '../src/domain/stays';
 
 const host = defineType({
@@ -40,6 +41,11 @@ const property = defineType({
     defineField({ name: 'category', type: 'string', options: { list: [...categories] }, validation: (rule) => rule.required() }),
     defineField({ name: 'price', title: 'Nightly price (USD)', type: 'number', validation: (rule) => rule.required().positive() }),
     defineField({ name: 'bookingId', title: 'Booking.com accommodation ID', type: 'number', validation: rule => rule.integer().positive() }),
+    defineField({
+      name: 'serpApiPropertyToken', title: 'SerpApi property token', type: 'string',
+      description: 'Use the property_token from the Google Hotels vacation rental result.',
+      validation: rule => rule.regex(propertyTokenPattern),
+    }),
     defineField({ name: 'capacity', title: 'Guest capacity', type: 'number', validation: (rule) => rule.required().integer().min(1) }),
     defineField({ name: 'rating', type: 'number', validation: (rule) => rule.min(0).max(5) }),
     defineField({ name: 'reviewCount', type: 'number', validation: (rule) => rule.integer().min(0) }),

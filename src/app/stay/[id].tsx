@@ -90,7 +90,7 @@ export default function StayDetails() {
           <Copy kind="caption" tint={color.muted}>USD</Copy>
         </View>
         <View style={{ flexGrow: 1, minWidth: 150 }}>
-          {stay.bookingId && !sample
+          {stay.serpApiPropertyToken && !sample
             ? <Button label="Book this stay" onPress={() => setPanel('booking')} />
             : <Button label="Find bookable stays" onPress={() => router.navigate(sample ? '/auth/sign-in' : '/search')} />}
         </View>
@@ -98,7 +98,7 @@ export default function StayDetails() {
       {panel === 'ask' && <PolicySheet stay={stay} sample={sample} onClose={close} onSupport={() => { close(); router.push('/support'); }} />}
       {panel === 'cancellation' && cancellation && <Sheet title={cancellation.title} onClose={close}><Copy selectable>{cancellation.text}</Copy><Copy kind="caption" tint={color.muted}>Source · {stay.title}</Copy></Sheet>}
       {panel === 'host' && <Sheet title={'Hosted by ' + stay.host.name} onClose={close}><Copy>{stay.host.superhost ? 'Superhost' : 'Roam host'} · {stay.location}</Copy></Sheet>}
-      {panel === 'booking' && stay.bookingId && <Sheet title="Choose dates and guests" onClose={close}><BookingForm id={stay.bookingId} initial={defaultTravel()} /></Sheet>}
+      {panel === 'booking' && stay.serpApiPropertyToken && <Sheet title="Choose dates and guests" onClose={close}><BookingForm id={stay.serpApiPropertyToken} initial={defaultTravel()} /></Sheet>}
       {panel === 'share' && <Sheet title="Share this stay" onClose={close}><Copy selectable>{shareLink}</Copy></Sheet>}
     </View>
   );

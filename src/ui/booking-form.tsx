@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, TextInput, View } from 'react-native';
-import { travelError, type Quote, type Travel } from '@/domain/offers';
-import { money } from '@/domain/stays';
+import { formatOfferPrice, travelError, type Quote, type Travel } from '@/domain/offers';
 import { useAccount } from '@/state/account';
 import { requestApi } from '@/state/api';
 import { color, radius, space } from '@/theme';
 import { Button, Copy, common } from './base';
 
-export function BookingForm({ id, initial }: { id: number; initial: Travel }) {
+export function BookingForm({ id, initial }: { id: string; initial: Travel }) {
   const { getToken } = useAccount();
   const [travel, setTravel] = useState(initial);
   const [quote, setQuote] = useState<Quote>();
@@ -39,10 +38,10 @@ export function BookingForm({ id, initial }: { id: number; initial: Travel }) {
       });
       if (request.signal.aborted) return;
       setQuote(next);
-      if (continueToSupplier && next.total === quote?.total) {
+      if (continueToSupplier && next.total === quote?.total && next.seller === quote.seller) {
         if (Platform.OS === 'web') window.location.assign(next.url);
         else await Linking.openURL(next.url);
-      } else if (continueToSupplier) setMessage('The price changed. Review the updated total before continuing.');
+      } else if (continueToSupplier) setMessage('The offer changed. Review the updated seller and total before continuing.');
     } catch (problem) {
       if (!request.signal.aborted) setMessage(problem instanceof Error ? problem.message : 'Could not check availability.');
     } finally {
@@ -64,10 +63,13 @@ export function BookingForm({ id, initial }: { id: number; initial: Travel }) {
       <TextInput accessibilityLabel={label} value={value} onChangeText={update} editable={!busy} maxLength={limit}
         autoCapitalize="none" autoCorrect={false} keyboardType={label === 'Adults' ? 'number-pad' : 'default'} style={[common.input, styles.input]} />
     </View>)}
-    {quote && <Copy kind="title" accessibilityLiveRegion="polite">{money(quote.total)} total</Copy>}
+    {quote && <View style={styles.field} accessibilityLiveRegion="polite">
+      <Copy kind="title">{formatOfferPrice(quote.total)} estimated total</Copy>
+      <Copy>Seller: {quote.seller}</Copy>
+    </View>}
     {!!message && <Copy accessibilityLiveRegion="polite">{message}</Copy>}
-    <Button busy={busy} label={quote ? 'Continue to Booking.com' : 'Check availability'} onPress={() => void check(Boolean(quote))} />
-    <Copy kind="caption" tint={color.muted}>Review the final price and complete your reservation on Booking.com.</Copy>
+    <Button busy={busy} label={quote ? 'Continue to seller' : 'Check availability'} onPress={() => void check(Boolean(quote))} />
+    <Copy kind="caption" tint={color.muted}>The seller confirms the final price and reservation.</Copy>
   </View>;
 }
 

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { defaultTravel, destinations, nights, travelError, type Destination, type OfferCard, type OfferResults, type Travel } from '@/domain/offers';
+import { defaultTravel, destinations, formatOfferPrice, nights, travelError, type Destination, type OfferCard, type OfferResults, type Travel } from '@/domain/offers';
 import { parseSearch, placeName, type Constraints, type Facet, type Filter, type Sort } from '@/domain/search';
-import { amenityLabels, money } from '@/domain/stays';
+import { amenityLabels } from '@/domain/stays';
 import { useApiResult } from '@/state/api-result';
 import { color, radius, space } from '@/theme';
 import { Button, Chip, Copy, common } from './base';
@@ -29,23 +29,25 @@ export function SupplierStays({ query = '', filters = [], ignored = [], sort = '
   const response = useApiResult<OfferResults>(error ? null : 'offers', JSON.stringify({ destination, travel }));
   const matching = (response.data?.offers ?? []).filter(offer => {
     if (!parsed) return false;
-    const nightly = offer.total / nights(travel);
-    if (parsed.minPrice !== null && nightly < parsed.minPrice) return false;
-    if (parsed.maxPrice !== null && (parsed.upperInclusive ? nightly > parsed.maxPrice : nightly >= parsed.maxPrice)) return false;
+    const nightly = offer.nightly ?? (offer.total === undefined ? undefined : offer.total / nights(travel));
+    if (parsed.minPrice !== null && (nightly === undefined || nightly < parsed.minPrice)) return false;
+    if (parsed.maxPrice !== null && (nightly === undefined || (parsed.upperInclusive ? nightly > parsed.maxPrice : nightly >= parsed.maxPrice))) return false;
     const description = (offer.name + ' ' + offer.description).toLowerCase();
     const words = { Cabins: /cabin|chalet/, Beach: /beach/, City: /apartment|city|loft/, Villas: /villa/ };
     if (parsed.categories.length && !parsed.categories.some(category => category === offer.editorial?.category || words[category].test(description))) return false;
     const amenities = { hotTub: /hot tub/, wifi: /wi-?fi/, forest: /forest view/, ocean: /ocean view/, pool: /pool/, kitchen: /kitchen/, fireplace: /fireplace/ };
-    if (parsed.amenities.some(key => !offer.editorial?.amenities.includes(key) && !amenities[key].test(description)) || parsed.excludedAmenities.length) return false;
+    const features = [description, ...offer.amenities].join(' ');
+    if (parsed.amenities.some(key => !offer.editorial?.amenities.includes(key) && !amenities[key].test(features.toLowerCase())) || parsed.excludedAmenities.length) return false;
     return parsed.pets === null || offer.pets === (parsed.pets ? 'yes' : 'no');
   }).map(offer => {
     const text = [offer.name, offer.description, offer.editorial?.description].join(' ').toLowerCase();
     const score = parsed?.intent.split(/\s+/).filter(term => term && text.includes(term)).length || 0;
     return { offer, score };
-  }).sort((a,b) => sort === 'Lowest price' ? a.offer.total - b.offer.total : sort === 'Top rated' ? (b.offer.score || 0) - (a.offer.score || 0) : b.score - a.score);
+  }).sort((a,b) => sort === 'Lowest price' ? sortableRate(a.offer, travel) - sortableRate(b.offer, travel) || 0
+    : sort === 'Top rated' ? (b.offer.score || 0) - (a.offer.score || 0) : b.score - a.score);
 
   return <View style={styles.section}>
-    <Copy kind="title">Bookable stays</Copy>
+    <Copy kind="title">Live vacation rentals</Copy>
     <View style={common.wrap}>{(Object.keys(destinations) as Destination[]).map(key => <Chip key={key} label={key} selected={destination === key} onPress={() => setChosen({ query, destination: key })} />)}</View>
     <Copy kind="caption">{destination} · {travel.start} to {travel.end} · {travel.adults} adults · USD</Copy>
     {response.loading && <ActivityIndicator accessibilityLabel="Checking supplier inventory" />}
@@ -57,9 +59,11 @@ export function SupplierStays({ query = '', filters = [], ignored = [], sort = '
     {matching.map(({ offer }) => <Pressable key={offer.id} accessibilityRole="button" accessibilityLabel={offer.name} onPress={() => { setPanel('details'); setSelected({ offer, travel }); }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.photo}><StayImage photo={offer.photos[0] ? { image: offer.photos[0], alt: offer.name } : undefined} /></View>
-      <Copy kind="bold">{offer.name}</Copy><Copy>{offer.address}</Copy><Copy kind="bold">{money(offer.total)} total</Copy>
+      <Copy kind="bold">{offer.name}</Copy><Copy>{offer.address}</Copy>
+      <Copy kind="bold">{offer.nightly !== undefined ? formatOfferPrice(offer.nightly) + ' / night'
+        : offer.total !== undefined ? formatOfferPrice(offer.total) + ' estimated total' : 'Check price for your dates'}</Copy>
+      {offer.nightly !== undefined && offer.total !== undefined && <Copy kind="caption">{formatOfferPrice(offer.total)} estimated total</Copy>}
       {offer.editorial?.amenities.length ? <Copy kind="caption">{offer.editorial.amenities.map(amenity => amenityLabels[amenity]).join(' · ')}</Copy> : null}
-      <Copy kind="caption" tint={color.muted}>Booking.com</Copy>
     </Pressable>)}
     {selected && panel === 'policies' && selected.offer.editorial && <PolicySheet
       stay={selected.offer.editorial} sample={false} onClose={() => setPanel('details')}
@@ -76,13 +80,18 @@ export function SupplierStays({ query = '', filters = [], ignored = [], sort = '
           <Copy kind="bold">Roam’s property notes</Copy>
           <Copy>{selected.offer.editorial.description}</Copy>
         </>}
-        <Copy kind="caption">Photos and availability from Booking.com</Copy>
+        <Copy kind="caption" tint={color.muted}>Listing data from Google Hotels</Copy>
         {selected.offer.editorial && <Button secondary label="Ask about policies" onPress={() => setPanel('policies')} />}
         <Button label="Book this stay" onPress={() => setPanel('booking')} />
       </>}
     </Sheet>}
   </View>;
 }
+
+function sortableRate(offer: OfferCard, travel: Travel) {
+  return offer.nightly ?? (offer.total === undefined ? Infinity : offer.total / nights(travel));
+}
+
 const styles = StyleSheet.create({
   section: { gap: space.md }, card: { gap: space.xs, paddingBottom: space.md },
   pressed: { opacity: 0.76 },

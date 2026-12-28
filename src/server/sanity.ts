@@ -19,7 +19,7 @@ export function contentClient() {
 }
 
 export const stayFields = `{
-  "id": _id, title, location, region, category, price, capacity, bookingId,
+  "id": _id, title, location, region, category, price, capacity, serpApiPropertyToken,
   "rating": coalesce(rating, 0), "reviewCount": coalesce(reviewCount, 0),
   description, "amenities": coalesce(amenities, []), "allowsPets": coalesce(allowsPets, false),
   "photos": coalesce(photos[defined(asset->url)]{alt, "image": asset->url}, []),

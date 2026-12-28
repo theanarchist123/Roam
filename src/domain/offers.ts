@@ -7,14 +7,22 @@ export const destinations = {
 } as const;
 
 export type Destination = keyof typeof destinations;
+export const offerCurrency = 'USD';
+export const propertyTokenPattern = /^[A-Za-z0-9_-]{1,510}={0,2}$/;
 export type Travel = { start: string; end: string; adults: number; country: string };
 export type OfferEditorial = Pick<Stay, 'id' | 'title' | 'description' | 'category' | 'amenities' | 'policies'>;
 export type OfferCard = {
-  id: number; name: string; address: string; photos: string[]; total: number; description: string;
+  id: string; name: string; address: string; photos: string[]; total?: number; nightly?: number; description: string;
+  amenities: string[];
   score?: number; pets?: 'yes' | 'no' | 'upon_request'; editorial?: OfferEditorial;
 };
 export type OfferResults = { offers: OfferCard[]; editorialUnavailable?: boolean };
-export type Quote = { total: number; url: string };
+export type Quote = { total: number; url: string; seller: string };
+
+const offerPrice = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: offerCurrency, minimumFractionDigits: 0, maximumFractionDigits: 2,
+});
+export const formatOfferPrice = (amount: number) => offerPrice.format(amount);
 
 export function defaultTravel(): Travel {
   const day = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);

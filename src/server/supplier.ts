@@ -1,24 +1,40 @@
 import { z } from 'zod';
-import { destinations, travelError, type Destination, type OfferCard, type Travel } from '@/domain/offers';
+import { offerCurrency, propertyTokenPattern, travelError, type Destination, type OfferCard, type Quote, type Travel } from '@/domain/offers';
 import { ApiError } from './http';
 
-const amount = z.number().nonnegative();
-const price = z.object({ total: z.object({ booker_currency: amount }) });
-const language = z.record(z.string(), z.string());
-const searchRow = z.object({ id: z.number().int(), price, currency: z.object({ booker: z.literal('USD') }) });
-const details = z.object({
-  id: z.number(), name: language, location: z.object({ address: language.nullish() }),
-  description: z.object({ text: language.nullish() }).nullish(),
-  rating: z.object({ review_score: z.number().nullish() }).nullish(),
-  policies: z.object({ pets: z.object({ allowed: z.enum(['yes', 'no', 'upon_request']).nullish() }).nullish() }).nullish(),
-  photos: z.array(z.object({ main_photo: z.boolean().optional(), url: z.object({ large: z.string().url().nullish(), standard: z.string().url().nullish() }) })).nullish(),
-});
-const availability = z.object({
-  id: z.number(), url: z.string().url().nullish(), currency: z.object({ booker: z.literal('USD') }).nullish(),
-  products: z.array(z.object({ id: z.string(), number_available: z.number() })).nullish(),
-  recommendation: z.object({ products: z.array(z.object({ id: z.string() })), price }).nullish(),
-});
 const travelSchema = z.object({ start: z.string(), end: z.string(), adults: z.number(), country: z.string() });
+const tokenSchema = z.string().regex(propertyTokenPattern);
+const amount = z.number().nonnegative().optional().catch(undefined);
+const rate = z.object({
+  extracted_after_taxes_fees: amount,
+  extracted_lowest: amount,
+  extracted_display_price: amount,
+  extracted_before_taxes_fees: amount,
+}).nullish().catch(undefined);
+const property = z.object({
+  property_token: tokenSchema,
+  name: z.string().trim().min(1),
+  address: z.string().nullish(),
+  description: z.string().nullish(),
+  overall_rating: z.number().min(0).max(5).optional().catch(undefined),
+  rate_per_night: rate,
+  total_rate: rate,
+  images: z.array(z.object({ original_image: z.string().nullish(), thumbnail: z.string().nullish() })).nullish().catch(undefined),
+  amenities: z.array(z.string()).nullish().catch(undefined),
+});
+const sellerPrice = z.object({
+  source: z.string().trim().min(1).max(100),
+  link: z.string(),
+  num_guests: z.number().int().positive().optional(),
+  total_rate: rate,
+});
+const envelope = z.object({
+  error: z.string().optional(),
+  search_metadata: z.object({ status: z.string() }).optional(),
+  properties: z.array(z.unknown()).optional(),
+  property_token: z.string().optional(),
+  prices: z.array(z.unknown()).optional(),
+});
 
 export function readTravel(value: unknown) {
   const parsed = travelSchema.safeParse(value);
@@ -29,53 +45,119 @@ export function readTravel(value: unknown) {
 }
 
 export function supplierId(value: unknown) {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) throw new ApiError(400, 'Invalid accommodation.');
-  return value;
+  const parsed = tokenSchema.safeParse(value);
+  if (!parsed.success) throw new ApiError(400, 'Invalid accommodation.');
+  return parsed.data;
 }
 
-async function call<T>(path: string, body: object, schema: z.ZodType<T>, signal: AbortSignal) {
-  const token = process.env.BOOKING_DEMAND_TOKEN;
-  const affiliate = process.env.BOOKING_AFFILIATE_ID;
-  if (!token || !affiliate) throw new ApiError(503, 'Supplier inventory is not connected.');
-  const host = process.env.BOOKING_DEMAND_SANDBOX === 'true' ? 'demandapi-sandbox.booking.com' : 'demandapi.booking.com';
-  const response = await fetch('https://' + host + '/3.3/accommodations/' + path, {
-    method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-    headers: { Authorization: 'Bearer ' + token, 'X-Affiliate-Id': affiliate, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw new ApiError(502, 'The accommodation supplier could not process this request.');
-  return z.object({ data: z.array(schema) }).parse(await response.json()).data;
-}
-function params(trip: Travel) {
-  return { checkin: trip.start, checkout: trip.end, guests: { number_of_adults: trip.adults, number_of_rooms: 1 },
-    booker: { country: trip.country, platform: 'mobile' }, currency: 'USD' };
-}
-export async function findOffers(destination: Destination, trip: Travel, signal: AbortSignal): Promise<OfferCard[]> {
-  const [latitude, longitude] = destinations[destination];
-  const hits = await call('search', { ...params(trip), rows: 30, coordinates: { latitude, longitude, radius: 20 } }, searchRow, signal);
-  if (!hits.length) return [];
-  const rows = await call('details', { accommodations: hits.map(hit => hit.id), languages: ['en-gb'], extras: ['photos', 'description', 'policies'] }, details, signal);
-  const byId = new Map(rows.map(row => [row.id, row]));
-  return hits.flatMap(hit => {
-    const row = byId.get(hit.id);
-    if (!row?.name['en-gb']) return [];
-    const photos = [...(row.photos || [])].sort((a,b) => Number(Boolean(b.main_photo)) - Number(Boolean(a.main_photo)))
-      .flatMap(photo => photo.url.large || photo.url.standard || []);
-    return [{ id: hit.id, total: hit.price.total.booker_currency, name: row.name['en-gb'],
-      address: row.location.address?.['en-gb'] || destination, photos,
-      description: row.description?.text?.['en-gb'] || '', score: row.rating?.review_score ?? undefined,
-      pets: row.policies?.pets?.allowed ?? undefined }];
-  });
-}
-export async function getQuote(id: number, trip: Travel, signal: AbortSignal) {
-  const rows = await call('availability', { ...params(trip), accommodations: [id] }, availability, signal);
-  const row = rows.find(item => item.id === id);
-  const recommended = row?.recommendation;
-  if (!row || !recommended?.products.length || !recommended.products.every(item => row.products?.some(product => product.id === item.id && product.number_available > 0))) {
-    throw new ApiError(409, 'This stay is unavailable for those dates and guests.');
+function httpsUrl(value?: string | null) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/\.$/, '');
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+        /\.(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/.test(host) && !/\.(local|localhost|internal|home\.arpa)$/.test(host) &&
+        host !== 'serpapi.com' && !host.endsWith('.serpapi.com')) return url;
+  } catch {
+    return;
   }
-  if (!row.url || !row.currency) throw new ApiError(502, 'The supplier did not return a bookable price and link.');
-  const url = new URL(row.url);
-  if (url.protocol !== 'https:' || !(url.hostname === 'booking.com' || url.hostname.endsWith('.booking.com'))) throw new ApiError(502, 'The supplier did not return a valid booking link.');
-  return { total: recommended.price.total.booker_currency, url: url.href };
+}
+
+function sellerUrl(value: string) {
+  const url = httpsUrl(value);
+  if (!url) return;
+  const host = url.hostname.replace(/\.$/, '');
+  if (host === 'google.com' || host.endsWith('.google.com')) {
+    if (!['google.com', 'www.google.com'].includes(host) || !/^\/travel\/(?:lodging\/)?clk\/?$/.test(url.pathname) ||
+        !httpsUrl(url.searchParams.get('pcurl'))) return;
+  }
+  return url.href;
+}
+
+function rateAmount(value: z.output<typeof rate>) {
+  return value?.extracted_after_taxes_fees ?? value?.extracted_lowest ?? value?.extracted_display_price ?? value?.extracted_before_taxes_fees;
+}
+
+async function call(params: Record<string, string>, signal?: AbortSignal) {
+  const apiKey = process.env.SERPAPI_API_KEY?.trim();
+  if (!apiKey) throw new ApiError(503, 'Live stay search is unavailable. Roam has not been connected to SerpApi.');
+  const url = new URL('https://serpapi.com/search.json');
+  url.search = new URLSearchParams({ engine: 'google_hotels', ...params, api_key: apiKey }).toString();
+  const timeout = AbortSignal.timeout(15000);
+  const response = await fetch(url, {
+    redirect: 'error',
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
+  if (response.status === 429) throw new ApiError(429, 'Live stay search has reached its provider limit. Try again later.');
+  if (response.status === 401 || response.status === 403) throw new ApiError(503, 'Roam’s SerpApi credentials were rejected.');
+  if (!response.ok) throw new ApiError(502, 'Google Hotels could not process your request. Try again.');
+  const result = envelope.safeParse(await response.json());
+  if (!result.success || result.data.search_metadata?.status !== 'Success') {
+    throw new ApiError(502, 'Google Hotels did not complete your request. Try again.');
+  }
+  if (result.data.error) {
+    if (result.data.error === "Google hasn't returned any results for this query.") return {};
+    throw new ApiError(502, 'Google Hotels did not complete your request. Try again.');
+  }
+  return result.data;
+}
+
+function tripParams(trip: Travel) {
+  return {
+    check_in_date: trip.start, check_out_date: trip.end, adults: String(trip.adults), gl: trip.country,
+    hl: 'en', currency: offerCurrency, vacation_rentals: 'true',
+  };
+}
+
+const pendingSearches = new Map<string, ReturnType<typeof call>>();
+
+export async function findOffers(destination: Destination, trip: Travel, signal: AbortSignal): Promise<OfferCard[]> {
+  signal.throwIfAborted();
+  const params = { q: destination, ...tripParams(trip) };
+  const key = JSON.stringify(params);
+  let pending = pendingSearches.get(key);
+  if (!pending) {
+    // One caller leaving the page should not cancel a search other callers are using.
+    pending = call(params).finally(() => pendingSearches.delete(key));
+    pendingSearches.set(key, pending);
+  }
+  const result = await pending;
+  signal.throwIfAborted();
+  const offers = new Map<string, OfferCard>();
+  for (const entry of result.properties ?? []) {
+    const parsed = property.safeParse(entry);
+    if (!parsed.success) continue;
+    const row = parsed.data;
+    if (offers.has(row.property_token)) continue;
+    const photos = (row.images ?? []).flatMap(image => {
+      const photo = httpsUrl(image.original_image) ?? httpsUrl(image.thumbnail);
+      return photo ? [photo.href] : [];
+    });
+    const amenities = row.amenities ?? [];
+    offers.set(row.property_token, {
+      id: row.property_token, name: row.name, address: row.address || destination, description: row.description ?? '',
+      photos: [...new Set(photos)].slice(0, 8), amenities, score: row.overall_rating,
+      pets: amenities.some(amenity => /^(pet[ -]friendly|pets allowed)$/i.test(amenity.trim())) ? 'yes' : undefined,
+      total: rateAmount(row.total_rate), nightly: rateAmount(row.rate_per_night),
+    });
+  }
+  if (result.properties?.length && !offers.size) throw new ApiError(502, 'Google Hotels returned unusable listings. Try again.');
+  return [...offers.values()];
+}
+
+export async function getQuote(id: string, trip: Travel, signal: AbortSignal): Promise<Quote> {
+  const result = await call({ ...tripParams(trip), property_token: id, no_cache: 'true' }, signal);
+  if (result.property_token && result.property_token !== id) throw new ApiError(502, 'Google Hotels returned a different property.');
+  const offers = (result.prices ?? []).flatMap((entry): Quote[] => {
+    const parsed = sellerPrice.safeParse(entry);
+    if (!parsed.success) return [];
+    const { source, link, num_guests, total_rate } = parsed.data;
+    const url = sellerUrl(link);
+    const total = rateAmount(total_rate);
+    if (!url || total === undefined || (num_guests !== undefined && num_guests < trip.adults)) return [];
+    return [{ seller: source, url, total }];
+  });
+  const quote = offers.sort((a, b) => a.total - b.total)[0];
+  if (!quote) throw new ApiError(409, 'No seller returned a checkout offer for those dates and guests.');
+  return quote;
 }
